@@ -14,8 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are kept in the factorized form T = U diag(S) U^T in the occupied-virtual
   pair space. Each iteration augments the pair basis with residual directions,
   solves the Galerkin problem in the augmented space and truncates, so the rank
-  follows one truncation threshold `tau` and no dense doubles amplitude is
-  stored.
+  follows one truncation threshold `tau`.
   - `pytc.solver.bug_mp2.low_rank_mp2`: BUG-MP2.
   - `pytc.solver.bug_rpa.low_rank_rpa`: BUG direct RPA (direct ring CCD),
     including fractional occupations from a smeared mean field.
