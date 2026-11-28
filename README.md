@@ -8,7 +8,7 @@
 [![Documentation](https://img.shields.io/badge/docs-online-brightgreen.svg)](https://nickirk.github.io/pytc-docs/)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)
 
-**Py**thon **T**rans**C**orrelation package
+**Py**thon **T**oolkit for **C**orrelation
 
 Documentation: https://nickirk.github.io/pytc-docs/
 
@@ -25,7 +25,7 @@ PyTC was initiated in Prof. Ali Alavi's group at the Max Planck Institute for So
 - **Transcorrelated integrals**: K1, K2, K3 two-body and xTC approximated three-body integrals
 - **Interpolative Separable Density Fitting (ISDF)** for efficient integral calculations — empirical T ∝ n_orb^1.76 scaling, demonstrated past 1200 orbitals on a single B200 GPU
 - **PySCF interoperability with JAX-native CCSD**: Builds on PySCF mean-field objects and molecular data, then runs xTC-CCSD with PyTC's in-house JAX solver
-
+- **Adaptive low-rank correlation solvers**: Matrix-free MP2, direct RPA/drCCD, and CCSD development with factorized amplitudes
 ## Dependencies
 
 - Python >= 3.10
@@ -152,6 +152,10 @@ xTC-CCSD):
 - `03_dense_xtc_ccsd.py` — dense (non-ISDF) xTC-CCSD
 - `04_isdf_xtc_ccsd.py` — ISDF xTC-CCSD (vs. 03's dense reference)
 - `05_make_fno_xtc_ccsd.py` — FNO (MP2 natural-orbital) truncation scan
+- `07_adaptive_low_rank_bug_rpa.py` — BUG-dRPA (adaptive low-rank direct RPA) on water against PySCF dRPA
+- `08_adaptive_low_rank_bug_ccsd.py` — BUG-CCSD (adaptive low-rank RCCSD) on water against PySCF DF-CCSD
+- `09_adaptive_low_rank_bug_mp2.py` — BUG-MP2 on water against PySCF DF-MP2
+- `10_adaptive_low_rank_bug_ccsd_t.py` — BUG-CCSD(T) on water against PySCF DF-CCSD(T)
 
 To run the tests:
 ```bash
