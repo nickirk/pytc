@@ -9,9 +9,6 @@ Cost: N^5 to assemble the cores, N^6 for the energy contraction, N^4 memory.
 Canonical (T) is N^7.
 
 Contraction orders are written out by hand, one chain per permutation class.
-A greedy pairwise rule was tried first and rejected: it prefers pairing the two
-U factors over folding a core into a U, and that locally-cheapest first move
-forces an r^4 intermediate later.  A search over orderings is not a derivation.
 
 The energy path uses explicit packed GEMMs.  The two inverse cycles and three
 transpositions are fused by linearity in their permuted C_hat operand, reducing
