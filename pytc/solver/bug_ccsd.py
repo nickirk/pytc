@@ -822,7 +822,7 @@ def low_rank_ccsd(
 
     The run stops when the amplitude step is below ``conv`` or the energy
     has changed by less than ``energy_plateau_tolerance`` (default
-    tau^2 |E|) over three iterations; ``amplitude_tol`` additionally requires
+    ``tau^2 |E|``) over three iterations; ``amplitude_tol`` additionally requires
     ||dT|| + ||dt1|| below ``amplitude_tol`` (||T|| + ||t1||).
 
     ``quadratic_mode`` keeps the exact quadratic operator on the device
