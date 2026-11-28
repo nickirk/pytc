@@ -10,6 +10,10 @@
 
 **Py**thon **T**oolkit for **C**orrelation
 
+PyTC provides transcorrelated and adaptive low-rank methods for electronic
+structure calculations. It uses PySCF mean-field references and JAX for
+automatic differentiation and accelerator-backed tensor operations.
+
 Documentation: https://nickirk.github.io/pytc-docs/
 
 ## Development provenance
@@ -18,14 +22,24 @@ PyTC was initiated in Prof. Ali Alavi's group at the Max Planck Institute for So
 
 ## Features
 
+### Transcorrelated methods
+
 - **Modular Jastrow factors**: Boys-Handy, Nuclear Cusp, Neural Network (EE/EN/EEN), REXP, Polynomial, and Composite
 - **JAX-based automatic differentiation** for Jastrow gradients and Laplacians via [folx](https://github.com/microsoft/folx)
 - **VMC-based Jastrow optimization** with second-order Newton and first-order machine learning optimizers, e.g. Adam
 - **GPU acceleration** via JAX for both VMC sampling and integral calculations using multiple GPUs
 - **Transcorrelated integrals**: K1, K2, K3 two-body and xTC approximated three-body integrals
 - **Interpolative Separable Density Fitting (ISDF)** for efficient integral calculations — empirical T ∝ n_orb^1.76 scaling, demonstrated past 1200 orbitals on a single B200 GPU
-- **PySCF interoperability with JAX-native CCSD**: Builds on PySCF mean-field objects and molecular data, then runs xTC-CCSD with PyTC's in-house JAX solver
-- **Adaptive low-rank correlation solvers**: Matrix-free MP2, direct RPA/drCCD, and CCSD development with factorized amplitudes
+- **JAX-native xTC-CCSD** using PySCF mean-field objects and PyTC transcorrelated integrals
+
+### Adaptive low-rank correlation
+
+- **Basis-update and Galerkin (BUG) solvers** for density-fitted MP2, direct
+  RPA, and CCSD. They represent doubles amplitudes in a low-rank pair basis
+  and adapt its rank using a truncation threshold.
+- **Projected perturbative triples** for evaluating the (T) correction from
+  the factorized CCSD doubles.
+
 ## Dependencies
 
 - Python >= 3.10
@@ -41,6 +55,8 @@ PyTC was initiated in Prof. Ali Alavi's group at the Max Planck Institute for So
 - folx (≥0.2.22, installed automatically as a dependency)
 - optax (machine learning optimizers)
 - pyscf
+- h5py
+- psutil
 
 ## Installation
 
@@ -64,6 +80,8 @@ python -m pip install -U "jax[cuda12]"
 For source checkout / development install, see the [installation guide](https://nickirk.github.io/pytc-docs/installation.html).
 
 ## Quick Start
+
+### Transcorrelated CCSD
 
 ```python
 import jax
@@ -101,6 +119,26 @@ e_corr, t1, t2 = mycc.kernel(eris=eris_isdf)
 
 See the [quickstart guide](https://nickirk.github.io/pytc-docs/quickstart.html) for additional examples and explanations.
 
+### Adaptive low-rank CCSD
+
+Use a checkout or release that includes the BUG solvers.
+
+```python
+import jax
+jax.config.update("jax_enable_x64", True)
+from pyscf import gto, scf
+
+from pytc.solver.bug_ccsd import low_rank_ccsd
+
+mol = gto.M(atom="O 0 0 0; H 0 1 0; H 0 0 1", basis="6-31g")
+mf = scf.RHF(mol).density_fit().run()
+result = low_rank_ccsd(mf, tau=1e-6)
+print(f"Correlation energy: {result.energy:.10f} Eh")
+```
+
+See the [complete BUG-CCSD example](pytc/examples/08_adaptive_low_rank_bug_ccsd.py)
+for a comparison with PySCF DF-CCSD.
+
 ## Code Overview
 
 
@@ -128,6 +166,7 @@ flowchart TD
 
     subgraph solver["pytc.solver"]
         S["RCCSD — non-Hermitian CCSD"]
+        B["BUG MP2 · direct RPA · CCSD · projected (T)"]
     end
 
     PySCF --> jastrow
@@ -136,26 +175,32 @@ flowchart TD
     ansatz -->|VMC optimize| vmc
     vmc -->|optimized params| xtc
     jastrow -->|Jastrow factor| xtc
-    xtc -->|ERIs| solver
-    PySCF -->|mf| solver
+    xtc -->|transcorrelated integrals| S
+    PySCF -->|mean field| S
+    PySCF -->|density-fitted mean field| B
 ```
 
 </div>
 
 ## Usage
 
-See the `pytc/examples/` directory for a numbered walkthrough of the full
-methodology on H₂O (Jastrow VMC optimization → averaging → dense → ISDF → FNO
-xTC-CCSD):
+See [the examples directory](pytc/examples) for runnable workflows.
+
+### Transcorrelated methods
+
 - `01_vmc_optimize_jastrow.py` — reference-variance VMC Jastrow optimization
 - `02_load_and_average_jastrow_params.py` — Polyak–Ruppert parameter averaging
 - `03_dense_xtc_ccsd.py` — dense (non-ISDF) xTC-CCSD
 - `04_isdf_xtc_ccsd.py` — ISDF xTC-CCSD (vs. 03's dense reference)
 - `05_make_fno_xtc_ccsd.py` — FNO (MP2 natural-orbital) truncation scan
-- `07_adaptive_low_rank_bug_rpa.py` — BUG-dRPA (adaptive low-rank direct RPA) on water against PySCF dRPA
-- `08_adaptive_low_rank_bug_ccsd.py` — BUG-CCSD (adaptive low-rank RCCSD) on water against PySCF DF-CCSD
-- `09_adaptive_low_rank_bug_mp2.py` — BUG-MP2 on water against PySCF DF-MP2
-- `10_adaptive_low_rank_bug_ccsd_t.py` — BUG-CCSD(T) on water against PySCF DF-CCSD(T)
+- `06_rank_m_x_factor_direct_ccsd.py` — rank-M X and factor-direct ISDF xTC-CCSD
+
+### Adaptive low-rank correlation
+
+- [07 — direct RPA](pytc/examples/07_adaptive_low_rank_bug_rpa.py)
+- [08 — CCSD](pytc/examples/08_adaptive_low_rank_bug_ccsd.py)
+- [09 — MP2](pytc/examples/09_adaptive_low_rank_bug_mp2.py)
+- [10 — CCSD with projected (T)](pytc/examples/10_adaptive_low_rank_bug_ccsd_t.py)
 
 To run the tests:
 ```bash
