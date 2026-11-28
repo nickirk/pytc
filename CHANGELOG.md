@@ -5,6 +5,55 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-11-28
+
+### Added
+
+- Adaptive low-rank basis-update and Galerkin (BUG) solvers in `pytc.solver`
+  for closed-shell, density-fitted PySCF references. The doubles amplitudes
+  are kept in the factorized form T = U diag(S) U^T in the occupied-virtual
+  pair space. Each iteration augments the pair basis with residual directions,
+  solves the Galerkin problem in the augmented space and truncates, so the rank
+  follows one truncation threshold `tau` and no dense doubles amplitude is
+  stored.
+  - `pytc.solver.bug_mp2.low_rank_mp2`: BUG-MP2.
+  - `pytc.solver.bug_rpa.low_rank_rpa`: BUG direct RPA (direct ring CCD),
+    including fractional occupations from a smeared mean field.
+  - `pytc.solver.bug_ccsd.low_rank_ccsd`: BUG-CCSD, with restart through the
+    `init` and `callback` arguments.
+  - `pytc.solver.bug_t.low_rank_t`: perturbative triples (T) evaluated in the
+    retained pair basis from the factorized doubles of a converged BUG-CCSD
+    result.
+- `pytc.solver.bug_core.LowRankResult`, the result type returned by the BUG
+  solvers: correlation energy, the factors `U` and `S`, `t1` for CCSD, the
+  rank and energy histories and the reason the run stopped.
+- Host-memory operation of the BUG solvers. BUG-MP2 and BUG direct RPA accept
+  `host_backed=True`, which keeps the pair-height arrays in host memory and
+  streams them to the device in row panels; setting `PYTC_HOST_SCRATCH` to a
+  directory places these arrays on disk. BUG-CCSD accepts
+  `quadratic_mode="host"` to keep its quadratic operator in host memory, and
+  BUG direct RPA and BUG-CCSD accept `dense_core="host"` to run the
+  truncation eigendecomposition on the host CPU.
+- Examples `07` to `10`: BUG direct RPA, BUG-CCSD, BUG-MP2 and BUG-CCSD(T) on
+  water, each compared with the corresponding PySCF density-fitted result.
+
+### Changed
+
+- The project name is now Python Toolkit for Correlation. The distribution
+  name `pytc-qc` and the import name `pytc` are unchanged.
+- The README groups the transcorrelated and the adaptive low-rank methods and
+  adds a BUG-CCSD quick start.
+
+### Fixed
+
+- `pytc.tc_helper.get_eri` accepts a JAX array for `mo_coeff`.
+
+### Upgrading
+
+No existing interface changes. The BUG solvers require JAX in double
+precision (`JAX_ENABLE_X64=1` or `jax.config.update("jax_enable_x64", True)`)
+and raise `Float64NotEnabled` otherwise.
+
 ## [0.2.1] - 2026-08-21
 
 ### Added
