@@ -15,7 +15,10 @@ def get_eri(mf, mo_coeff=None):
     """
     if mo_coeff is None:
         mo_coeff = mf.mo_coeff
-        
+    # ao2mo only recognises a single coefficient matrix if it is an ndarray;
+    # a JAX array is indexed as a tuple of four and fails.
+    mo_coeff = np.asarray(mo_coeff)
+
     # PySCF may not retain the AO integral cache for larger molecules or on
     # memory-constrained runners. Fall back to the molecule-backed transform.
     ao_eri = getattr(mf, "_eri", None)
