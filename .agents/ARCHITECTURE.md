@@ -1,6 +1,6 @@
 # pytc Architecture
 
-`pytc` (Python TransCorrelation package) is a library for performing transcorrelated calculations in quantum chemistry using JAX for automatic differentiation and GPU acceleration.
+`pytc` (Python Toolkit for Correlation) provides transcorrelated and adaptive low-rank methods for electronic structure calculations using PySCF references and JAX. The diagram below shows the transcorrelated workflow. The BUG solvers in `pytc.solver` use density-fitted PySCF references for MP2, direct RPA, CCSD, and projected perturbative triples.
 
 ## Module Hierarchy & Data Flow Diagram
 

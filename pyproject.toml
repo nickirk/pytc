@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pytc-qc"
 version = "0.2.1"
-description = "Python TransCorrelation package"
+description = "Python Toolkit for Correlation"
 readme = {file = "README.md", content-type = "text/markdown"}
 license = "MIT"
 license-files = ["LICENSE"]
@@ -17,6 +17,9 @@ keywords = [
     "transcorrelation",
     "jastrow-factors",
     "monte-carlo",
+    "low-rank",
+    "coupled-cluster",
+    "random-phase-approximation",
     "computational-chemistry"
 ]
 requires-python = ">=3.10"
