@@ -23,10 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `init` and `callback` arguments.
   - `pytc.solver.bug_t.low_rank_t`: perturbative triples (T) evaluated in the
     retained pair basis from the factorized doubles of a converged BUG-CCSD
-    result.
-- `pytc.solver.bug_core.LowRankResult`, the result type returned by the BUG
-  solvers: correlation energy, the factors `U` and `S`, `t1` for CCSD, the
-  rank and energy histories and the reason the run stopped.
+    result. It returns the (T) energy correction as a float.
+- `pytc.solver.bug_core.LowRankResult`, the result type returned by the MP2,
+  direct RPA and CCSD solvers: correlation energy, the factors `U` and `S`,
+  `t1` for CCSD, the rank and energy histories and the reason the run
+  stopped. `low_rank_t` takes the CCSD result as input and does not return
+  one.
 - Host-memory operation of the BUG solvers. BUG-MP2 and BUG direct RPA accept
   `host_backed=True`, which keeps the pair-height arrays in host memory and
   streams them to the device in row panels; setting `PYTC_HOST_SCRATCH` to a
